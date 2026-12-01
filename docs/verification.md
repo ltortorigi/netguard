@@ -16,6 +16,8 @@
 
 An additional MongoDB integration test is included and requires `TEST_MONGODB_URI`. It must not be described as passed when skipped. GitHub CI provisions a disposable MongoDB service to test the adapter without production credentials.
 
+The [TCP admin lifecycle test](../test/tcp-admin-lifecycle.test.js) adds an isolated local TCP listener and a disposable JSON store. It covers authenticated add/edit/pause/delete, rejected inputs, real outage and recovery, status transitions, history across restart and recorded admin actions. It does not contact UNA or write to production.
+
 ## Browser verification
 
 Passed using Chromium Headless Shell on an isolated local instance: all five system cards rendered; submitting a problem updated the chart/count; a repeated report showed the duplicate warning; the history dialog opened and closed; no JavaScript page errors occurred; a 390px mobile viewport had no horizontal overflow. Desktop and mobile screenshots were visually inspected. The single report shown is disposable test data, not a report from a UNA student and not production evidence.
@@ -37,7 +39,7 @@ Live app: [`https://logan.barrycumbie.com/`](https://logan.barrycumbie.com/). Lo
 | Storage health | Logan and the browser check both read `{"status":"ok","storage":"MongoDB"}` from [`/api/health`](https://logan.barrycumbie.com/api/health). |
 | Campus history | The browser history dialog showed multiple saved UNA website checks. Logan compared the timestamps before and after restarting NetGuard and confirmed that the prior record persisted. |
 | Down Detector | The browser showed the 24-hour chart and the report form with four categories. No fake outage was posted to production. Report writes, duplicate handling and privacy checks were exercised in isolated automated tests. |
-| Admin | The live administrator sign-in opened the monitoring controls. Sign-out restored the sign-in form. No production TCP target was created for testing. CRUD and outage/recovery were exercised in the isolated tests and original demo. |
+| Admin | The live administrator sign-in opened the monitoring controls. Sign-out restored the sign-in form. No production TCP target was created for testing. CRUD and outage/recovery were exercised in the isolated TCP admin lifecycle test. |
 | Proxy and startup | Logan checked the Nginx forwarding headers, set the app to loopback and enabled trusted local proxy mode. PM2's startup unit was enabled and the process list saved. The app returned to MongoDB health after the change. A whole-VM reboot was not performed. |
 
 [Production dashboard evidence](evidence/production-dashboard.jpg). The image shows the live public page, not an assertion that any UNA service works end to end.

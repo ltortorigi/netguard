@@ -28,7 +28,7 @@ The three INDIA directions remain, with UNA-specific HTTP checks and community r
 
 **Thread:** [#12](https://github.com/ltortorigi/netguard/issues/12) → report dialog → Express validation → HMAC identity → unique saved report → hourly/24-hour aggregate → Down Detector chart. [Admin security #7](https://github.com/ltortorigi/netguard/issues/7) covers retained admin controls.
 
-**Evaluation:** Tests check simultaneous duplicates, persistence after restart, unknown systems, extra fields, cross-origin requests, unauthenticated admin access, and non-allowlisted TCP hosts. External Downdetector is linked, not scraped or falsely represented as a data feed. Shared-address and distributed-abuse limitations remain documented.
+**Evaluation:** Tests check simultaneous duplicates, persistence after restart, unknown systems, extra fields, cross-origin requests, unauthenticated admin access, and non-allowlisted TCP hosts. The isolated TCP admin lifecycle test covers approved service CRUD, pause, outage/recovery and the audit trail. External Downdetector is linked, not scraped or falsely represented as a data feed. Shared-address and distributed-abuse limitations remain documented.
 
 ## 3. Reliability testing and release handoff
 
