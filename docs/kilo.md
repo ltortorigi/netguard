@@ -6,6 +6,10 @@ NetGuard helps UNA students check campus service entry points, report problems, 
 
 **Delivery status: implementation and handoff prepared; production release pending.** A GCP deployment, live MongoDB configuration, and final production verification are still needed. This document does not claim the entire KILO milestone is complete.
 
+## Grading evidence
+
+[All nine grading categories and remaining requirements](submission-checklist.md) · [Project-management capability](project-management.md)
+
 ## Delivery links
 
 | Item | Link / status |

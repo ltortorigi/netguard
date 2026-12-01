@@ -9,6 +9,8 @@ Project owner: Logan Tortorigi
 ## Project links
 
 - [KILO final delivery and handoff](docs/kilo.md)
+- [100-point rubric evidence and remaining tasks](docs/submission-checklist.md)
+- [Project-management capability](docs/project-management.md)
 - [Setup, architecture, deployment and ownership](docs/handoff.md)
 - [Capabilities and decisions](docs/capabilities.md)
 - [Verification evidence](docs/verification.md)
