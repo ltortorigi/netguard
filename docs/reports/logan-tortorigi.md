@@ -24,10 +24,6 @@ Next time I would make a short preflight list for required settings and test the
 
 I chose to put NetGuard on a different internal port and keep the old process running during the cutover. Replacing the old process first would have made the configuration simpler, but a startup problem would have taken the existing site offline. Testing the new port before switching Nginx gave me a chance to catch configuration errors and left a rollback option.
 
-## Tool use and verification
-
-I used ChatGPT/Codex for help with code, tests, documentation, and troubleshooting. It helped me break the deployment into separate checks, but its initial advice that MongoDB was optional applied only to the local demo. I checked the startup logs, corrected the production settings, and verified that the site loaded over HTTPS and that history survived a restart. I still needed to understand how to tell a proxy problem from a database problem. [Verification evidence](../verification.md)
-
 ## Résumé and interview
 
 **Résumé bullet:** Deployed a Node.js monitoring dashboard on Google Cloud using Nginx, PM2 and MongoDB Atlas, and verified that campus check history survived a restart.
