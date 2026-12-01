@@ -1,0 +1,54 @@
+name: Verify and publish KILO release
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/kilo-release.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: netguard-kilo-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      PRODUCTION_URL: https://logan.barrycumbie.com
+      DEPLOYED_SHA: 23df4728b3f353333439b1cbc0c0e892c78677e1
+      RELEASE_TAG: v1.0-capstone
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify reviewed runtime and public HTTPS
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$DEPLOYED_SHA" "$GITHUB_SHA"
+          git diff --exit-code "$DEPLOYED_SHA" "$GITHUB_SHA" -- server public package.json package-lock.json
+          curl -fsS --proto '=https' --retry 4 --retry-delay 2 --max-time 15 "$PRODUCTION_URL/api/health" |
+            node -e 'const x=JSON.parse(require("node:fs").readFileSync(0,"utf8")); if(x.status!=="ok"||x.storage!=="MongoDB")process.exit(1)'
+          curl -fsS --proto '=https' --max-time 15 "$PRODUCTION_URL/api/campus" |
+            node -e 'const x=JSON.parse(require("node:fs").readFileSync(0,"utf8")); if(x.systems?.length!==5)process.exit(1)'
+          curl -fsS --proto '=https' --max-time 15 "$PRODUCTION_URL/" > "$RUNNER_TEMP/netguard.html"
+          grep -Fq 'UNA systems status' "$RUNNER_TEMP/netguard.html"
+          echo "Verified live HTTPS, MongoDB health and five campus systems for $DEPLOYED_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish immutable deployed source tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          target="$(git rev-list -n 1 "refs/tags/$RELEASE_TAG" 2>/dev/null || true)"
+          if [[ -n "$target" && "$target" != "$DEPLOYED_SHA" ]]; then
+            echo "Existing release tag points to a different commit; refusing to move it." >&2
+            exit 1
+          fi
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            test "$target" = "$DEPLOYED_SHA"
+          else
+            gh release create "$RELEASE_TAG" --target "$DEPLOYED_SHA" --title 'NetGuard UNA systems — KILO' --notes-file docs/RELEASE_NOTES.md
+          fi

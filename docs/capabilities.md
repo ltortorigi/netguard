@@ -36,10 +36,10 @@ The three INDIA directions remain, with UNA-specific HTTP checks and community r
 
 **Options:** Manual demos are quick but hard to repeat. A third-party testing framework offers tooling but adds dependencies. Node's built-in test runner can exercise actual local TCP connections, a real Express subprocess, and isolated database adapters.
 
-**Decision and tradeoff:** Keep built-in tests, add a MongoDB service in CI, and archive the exact tested commit for SSH deployment. This fits the existing GCP VM pathway but still requires host configuration, review and live browser checks.
+**Decision and tradeoff:** Keep built-in tests, add a MongoDB service in CI, and archive the exact tested commit for SSH deployment. That provides a reusable deployment option. For KILO, the existing PM2/Nginx setup was used instead, with the running commit recorded and checked independently.
 
-**Implementation:** [Tests](../test/), [CI](../.github/workflows/ci.yml), [deployment workflow](../.github/workflows/production.yml), systemd template and rollback-aware deployment script. Production refuses to start without MongoDB. Final tagging occurs only after successful production endpoint checks.
+**Implementation:** [Tests](../test/), [CI](../.github/workflows/ci.yml), [deployment workflow](../.github/workflows/production.yml), systemd template and rollback-aware deployment script. Production refuses to start without MongoDB. The manual deployment release check validates the public endpoints and tags the exact deployed source without changing the VM.
 
-**Thread:** [Testing #8](https://github.com/ltortorigi/netguard/issues/8) / [deployment #9](https://github.com/ltortorigi/netguard/issues/9) → feature PR → DEV tests/review → MAIN → GitHub Actions → GCP → verify → final tag/release.
+**Thread:** [Testing #8](https://github.com/ltortorigi/netguard/issues/8) / [deployment #9](https://github.com/ltortorigi/netguard/issues/9) → feature PR → DEV tests/review → MAIN → reviewed and tested MAIN source → GCP PM2 deployment → public verification → final tag/release.
 
-**Evaluation:** Local tests and browser checks are recorded separately from CI and production verification. The pipeline is implementation evidence, not proof that GCP has been deployed. See [verification](verification.md) and [KILO remaining tasks](kilo.md).
+**Evaluation:** Local tests and CI are distinguished from the December 1 live GCP checks. Public HTTPS, MongoDB health, saved history across restart and admin sign-in were verified. See [verification](verification.md) and the [KILO delivery hub](kilo.md).

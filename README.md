@@ -6,10 +6,12 @@ The public dashboard includes a **Down Detector** section for reports submitted 
 
 Project owner: Logan Tortorigi
 
+**Live capstone:** [logan.barrycumbie.com](https://logan.barrycumbie.com/) · [KILO handoff](docs/kilo.md) · [v1.0-capstone release](https://github.com/ltortorigi/netguard/releases/tag/v1.0-capstone)
+
 ## Project links
 
 - [KILO final delivery and handoff](docs/kilo.md)
-- [100-point rubric evidence and remaining tasks](docs/submission-checklist.md)
+- [100-point rubric and submission links](docs/submission-checklist.md)
 - [Project-management capability](docs/project-management.md)
 - [Setup, architecture, deployment and ownership](docs/handoff.md)
 - [Capabilities and decisions](docs/capabilities.md)
@@ -62,7 +64,7 @@ The UNA dashboard checks three fixed public HTTPS entry points every **five minu
 - Without a database URI, NetGuard stores services, audit events, and check history in `data/netguard.json` for an offline classroom demo. **This mode is not MongoDB.**
 - To use MongoDB Atlas, set `MONGODB_URI` and `MONGODB_DB=netguard` in your local `.env`; the app switches to MongoDB. Do not commit the URI or credentials.
 - All API routes for service management and checking require an administrator login. Monitoring targets must exactly match `ALLOWED_TARGETS`; adding arbitrary hosts or ports is not supported.
-- For remote deployment, configure approved targets that are reachable **from the monitor's own host**, set `HOST=0.0.0.0` behind HTTPS, and secure the deployment appropriately.
+- For the production GCP setup, the Node listener is bound to `127.0.0.1` behind Nginx over HTTPS. See the [operations handoff](docs/handoff.md#actual-gcp-deployment) before adjusting the network settings or adding approved targets.
 - This is **TCP availability** monitoring, not a vulnerability scanner or a test of full application health.
 
 ## Development checks
@@ -71,8 +73,8 @@ The UNA dashboard checks three fixed public HTTPS entry points every **five minu
 npm.cmd test
 ```
 
-The tests cover the actual TCP connection and stopped-port checks, the approved-target restriction, and file-history persistence. A live MongoDB deployment and end-to-end browser check are still required before claiming production verification.
+The automated tests cover TCP reachability, report behavior, authorization, file persistence and an isolated MongoDB adapter. See [verification](docs/verification.md) for the distinction between test coverage and the live browser and database checks.
 
 ## Current status
 
-The application code and local demo flow are provided. **No live DEV/production deployment URL has been verified**, and a MongoDB-backed demo requires the user to configure their own credentials. The UNA-focused KILO implementation is prepared; production delivery remains pending. See [`docs/kilo.md`](docs/kilo.md) for the exact status and remaining checks.
+The production release runs on Google Cloud with PM2, Nginx and MongoDB Atlas. The live app is based on the reviewed and tested commit `23df472`. See [KILO](docs/kilo.md) for the version, delivery links, evidence and limitations. The old Windows JSON-based flow remains available as a separate local demonstration.
