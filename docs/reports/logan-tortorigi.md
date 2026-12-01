@@ -24,16 +24,14 @@ Next time I would make a short preflight list for required settings and test the
 
 I chose to put NetGuard on a different internal port and keep the old process running during the cutover. Replacing the old process first would have made the configuration simpler, but a startup problem would have taken the existing site offline. Testing the new port before switching Nginx gave me a chance to catch configuration errors and left a rollback option.
 
-## How I used and evaluated AI assistance
+## Tool use and verification
 
-I used ChatGPT/Codex to help with implementation, tests, GitHub organization, documentation and troubleshooting. The instructions for MongoDB were initially based on the local demo, where the database was optional. The actual production error showed that the advice did not apply to the live setup. I checked the suggestion against what the terminal showed, corrected the production configuration, and used the HTTP response and saved history as evidence it worked. The AI-assisted tests are separate from the commands and verification I performed myself. [Project management](../project-management.md) · [Individual and handoff evidence](../kilo.md)
-
-The most useful help was breaking the deployment into separate checks. I still needed to understand which settings affected the web proxy and which affected MongoDB so I could tell whether a suggestion matched the error.
+I used ChatGPT/Codex for help with code, tests, documentation, and troubleshooting. It helped me break the deployment into separate checks, but its initial advice that MongoDB was optional applied only to the local demo. I checked the startup logs, corrected the production settings, and verified that the site loaded over HTTPS and that history survived a restart. I still needed to understand how to tell a proxy problem from a database problem. [Verification evidence](../verification.md)
 
 ## Résumé and interview
 
-**Résumé bullet:** Deployed an AI-assisted Node.js monitoring dashboard on Google Cloud using Nginx, PM2 and MongoDB Atlas, and verified that campus check history survived a restart.
+**Résumé bullet:** Deployed a Node.js monitoring dashboard on Google Cloud using Nginx, PM2 and MongoDB Atlas, and verified that campus check history survived a restart.
 
 **30-second explanation:** NetGuard helps UNA students see whether public campus services are responding and whether others have reported problems. It separates what the monitor sees from what students report so a login page or a single report is not mistaken for proof of an outage. My work included choosing the scope, bringing the app online in Google Cloud, and verifying what happened when I restarted it.
 
-**My role:** Solo project owner and deployment operator. I set the project direction, applied instructor feedback and carried out the deployment checks. I used AI assistance for development, tests, documentation and troubleshooting.
+**My role:** Solo project owner and deployment operator. I set the project direction, applied instructor feedback and carried out the deployment checks.
