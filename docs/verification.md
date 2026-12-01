@@ -16,6 +16,8 @@
 
 An additional MongoDB integration test is included and requires `TEST_MONGODB_URI`. It must not be described as passed when skipped. GitHub CI provisions a disposable MongoDB service to test the adapter without production credentials.
 
+The [TCP admin lifecycle test](../test/tcp-admin-lifecycle.test.js) adds an isolated local TCP listener and a disposable JSON store. It covers authenticated add/edit/pause/delete, rejected inputs, real outage and recovery, status transitions, history across restart and recorded admin actions. It does not contact UNA or write to production.
+
 ## Browser verification
 
 Passed using Chromium Headless Shell on an isolated local instance: all five system cards rendered; submitting a problem updated the chart/count; a repeated report showed the duplicate warning; the history dialog opened and closed; no JavaScript page errors occurred; a 390px mobile viewport had no horizontal overflow. Desktop and mobile screenshots were visually inspected. The single report shown is disposable test data, not a report from a UNA student and not production evidence.
@@ -27,6 +29,17 @@ Passed using Chromium Headless Shell on an isolated local instance: all five sys
 
 [Run 45694135359](https://github.com/ltortorigi/netguard/actions/runs/45694135359) passed on Node 22 and 24, including the MongoDB integration test against an isolated MongoDB 7 service. This verifies the adapter, not a live Atlas deployment. [Implementation PR #13](https://github.com/ltortorigi/netguard/pull/13).
 
-## Production verification
+## Production verification — December 1, 2026
 
-Not performed. No GCP host, production URL, live MongoDB credentials or configured deployment identity were available. The production workflow and systemd/reverse-proxy files are templates until configured and executed. Required remaining checks are linked from [KILO](kilo.md).
+Live app: [`https://logan.barrycumbie.com/`](https://logan.barrycumbie.com/). Logan confirmed the checkout on the GCP VM was [`23df472`](https://github.com/ltortorigi/netguard/commit/23df4728b3f353333439b1cbc0c0e892c78677e1). [CI run 46594854021](https://github.com/ltortorigi/netguard/actions/runs/46594854021) passed for that exact commit, including Node 22/24 and the isolated MongoDB adapter check.
+
+| Check | Result |
+| --- | --- |
+| Runtime and public HTTPS | Logan got HTTP 200 from the loopback app on GCP, then cut Nginx over to that app. The public dashboard loaded over HTTPS with five cards and the Down Detector chart. |
+| Storage health | Logan and the browser check both read `{"status":"ok","storage":"MongoDB"}` from [`/api/health`](https://logan.barrycumbie.com/api/health). |
+| Campus history | The browser history dialog showed multiple saved UNA website checks. Logan compared the timestamps before and after restarting NetGuard and confirmed that the prior record persisted. |
+| Down Detector | The browser showed the 24-hour chart and the report form with four categories. No fake outage was posted to production. Report writes, duplicate handling and privacy checks were exercised in isolated automated tests. |
+| Admin | The live administrator sign-in opened the monitoring controls. Sign-out restored the sign-in form. No production TCP target was created for testing. CRUD and outage/recovery were exercised in the isolated TCP admin lifecycle test. |
+| Proxy and startup | Logan checked the Nginx forwarding headers, set the app to loopback and enabled trusted local proxy mode. PM2's startup unit was enabled and the process list saved. The app returned to MongoDB health after the change. A whole-VM reboot was not performed. |
+
+[Production dashboard evidence](evidence/production-dashboard.jpg). The image shows the live public page, not an assertion that any UNA service works end to end.

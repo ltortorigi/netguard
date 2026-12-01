@@ -14,7 +14,7 @@ The [INDIA proposal](india.md) defines the original user story, success criteria
 | --- | --- | --- |
 | Approved TCP service monitor | [Issues #3–#8](https://github.com/ltortorigi/netguard/issues?q=is%3Aissue), [feature → DEV PR #10](https://github.com/ltortorigi/netguard/pull/10), [DEV → MAIN PR #11](https://github.com/ltortorigi/netguard/pull/11) | Local demonstration, authenticated administration, saved checks and automated tests |
 | Professor feedback: focus on UNA systems and include down detector | [Issue #12](https://github.com/ltortorigi/netguard/issues/12), [feature → DEV PR #13](https://github.com/ltortorigi/netguard/pull/13), [DEV → MAIN PR #14](https://github.com/ltortorigi/netguard/pull/14) | Public campus dashboard, fixed HTTPS checks, community reports, and external status links |
-| Final production delivery | [Issue #9](https://github.com/ltortorigi/netguard/issues/9), [production workflow](../.github/workflows/production.yml), [KILO handoff](kilo.md) | Prepared; not deployed or finally released |
+| Final production delivery | [Issue #9](https://github.com/ltortorigi/netguard/issues/9), [production workflow](../.github/workflows/production.yml), [KILO handoff](kilo.md) | Manually deployed to GCP and verified on December 1 |
 
 ## Self-review, feedback and revisions
 
@@ -32,12 +32,14 @@ Concrete revisions include:
 
 Feature work was integrated into DEV before MAIN. November 25 MAIN integration prepared source and handoff materials; it was not a verified production release. No completed weekly meeting schedule or independent reviewer approval is claimed.
 
-## Release decision and remaining gates
+## Release decision — December 1, 2026
 
-The final release is **held pending production verification**. Logan requested completion, but missing hosting configuration prevents an actual deployment decision for a specific VM. The next review must identify the VM/domain and database, confirm ownership and intended use, verify DEV and production, then create the final immutable release/tag. Record the actual date, tests, known limitations and release decision at that time; do not backdate a meeting.
+Use the existing GCP VM and the tested MAIN application commit [`23df472`](https://github.com/ltortorigi/netguard/commit/23df4728b3f353333439b1cbc0c0e892c78677e1). The VM already had Nginx and PM2, so Logan deployed a separate PM2 process on loopback port 3001, tested it, then switched the existing HTTPS upstream from port 3000. This avoided replacing the known working proxy, TLS or startup configuration. The old process remained available as a cutover rollback.
+
+Logan verified the deployed commit and MongoDB health, configured proxy trust and confirmed that a saved campus check survived a NetGuard restart. The browser check independently observed the public user flow and the administrator sign-in/sign-out. [Production evidence](verification.md#production-verification--december-1-2026) distinguishes observed features from isolated test coverage. Final release verification is against the live endpoints and exact deployed source. It makes no SSH or VM changes.
 
 ## Collaboration, access and handoff
 
-The public repository makes source and evidence available to the instructor. The [handoff](handoff.md) documents setup, architecture, dependencies, environment-variable names, data, deployment, integrations and resource lifecycle. No private keys or passwords belong in Git. Resource ownership, unused access, backups and secret cleanup still need confirmation against the real cloud accounts. The [individual report](reports/logan-tortorigi.md) requires Logan's own evaluation of the AI-assisted work.
+The public repository makes source and evidence available to the instructor. The [handoff](handoff.md) documents setup, architecture, dependencies, environment-variable names, data, deployment, integrations and resource lifecycle. No private keys or passwords belong in Git. The handoff records the actual runtime and restricted database access. Post-course cost, retention, backup and credential retirement decisions remain with Logan. The [individual report](reports/logan-tortorigi.md) records the work Logan performed and the AI assistance he used.
 
 [Project-management requirements](https://barrycumbie.com/assets/capstone/index.html#pm/project-management.md)
